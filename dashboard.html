@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — BookReserve{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Hello, {{ session.username }} 👋</h1>
+    <p class="page-sub">Browse books and manage your reservations</p>
+  </div>
+  <div class="header-stats">
+    <div class="mini-stat">
+      <span class="mini-stat-num">{{ reservations|length }}</span>
+      <span class="mini-stat-label">Active Reservations</span>
+    </div>
+  </div>
+</div>
+
+{% if reservations %}
+<section class="section">
+  <h2 class="section-title">My Reservations</h2>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Author</th>
+          <th>Genre</th>
+          <th>Reserved At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservations %}
+        <tr>
+          <td><strong>{{ r.title }}</strong></td>
+          <td>{{ r.author }}</td>
+          <td><span class="tag">{{ r.genre or '—' }}</span></td>
+          <td class="text-muted">{{ r.reserved_at }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('cancel_reservation', reservation_id=r.id) }}" onsubmit="return confirm('Cancel this reservation?')">
+              <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">All Books</h2>
+  <div class="books-grid">
+    {% for book in books %}
+    <div class="book-card {% if not book.available and book.id not in reserved_ids %}book-unavailable{% endif %}">
+      <div class="book-cover" style="background: {{ ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6'][loop.index0 % 6] }}">
+        <span class="book-initials">{{ book.title[:2].upper() }}</span>
+      </div>
+      <div class="book-info">
+        <span class="book-genre">{{ book.genre or 'General' }}</span>
+        <h3 class="book-title">{{ book.title }}</h3>
+        <p class="book-author">by {{ book.author }}</p>
+        {% if book.description %}
+          <p class="book-desc">{{ book.description }}</p>
+        {% endif %}
+        <div class="book-actions">
+          {% if book.id in reserved_ids %}
+            <span class="badge badge-blue">You reserved this</span>
+          {% elif book.available %}
+            <form method="POST" action="{{ url_for('reserve_book', book_id=book.id) }}">
+              <button type="submit" class="btn btn-primary btn-sm">Reserve</button>
+            </form>
+          {% else %}
+            <span class="badge badge-red">Not Available</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

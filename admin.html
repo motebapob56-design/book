@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — BookReserve{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p class="page-sub">Manage books and reservations</p>
+  </div>
+  <div class="header-stats">
+    <div class="mini-stat">
+      <span class="mini-stat-num">{{ books|length }}</span>
+      <span class="mini-stat-label">Total Books</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-num">{{ total_reservations }}</span>
+      <span class="mini-stat-label">Active Reservations</span>
+    </div>
+    <div class="mini-stat">
+      <span class="mini-stat-num">{{ total_users }}</span>
+      <span class="mini-stat-label">Members</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-row">
+    <h2 class="section-title">Add New Book</h2>
+  </div>
+  <div class="card form-card">
+    <form method="POST" action="{{ url_for('add_book') }}" class="inline-form">
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Title <span class="required">*</span></label>
+          <input type="text" name="title" class="form-input" placeholder="Book title" required />
+        </div>
+        <div class="form-group flex-1">
+          <label>Author <span class="required">*</span></label>
+          <input type="text" name="author" class="form-input" placeholder="Author name" required />
+        </div>
+        <div class="form-group">
+          <label>Genre</label>
+          <input type="text" name="genre" class="form-input" placeholder="e.g. Fiction" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" name="description" class="form-input" placeholder="Short description (optional)" />
+      </div>
+      <button type="submit" class="btn btn-primary">Add Book</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Books ({{ books|length }})</h2>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Genre</th>
+          <th>Status</th>
+          <th>Added</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr>
+          <td class="text-muted">{{ book.id }}</td>
+          <td><strong>{{ book.title }}</strong></td>
+          <td>{{ book.author }}</td>
+          <td><span class="tag">{{ book.genre or '—' }}</span></td>
+          <td>
+            <span class="badge {% if book.available %}badge-green{% else %}badge-red{% endif %}">
+              {% if book.available %}Available{% else %}Reserved{% endif %}
+            </span>
+          </td>
+          <td class="text-muted">{{ book.created_at[:10] }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_book', book_id=book.id) }}" onsubmit="return confirm('Delete this book? All its reservations will be cancelled.')">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">All Reservations</h2>
+  {% if reservations %}
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Book</th>
+          <th>Author</th>
+          <th>Reserved At</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservations %}
+        <tr>
+          <td><strong>{{ r.username }}</strong></td>
+          <td>{{ r.book_title }}</td>
+          <td>{{ r.author }}</td>
+          <td class="text-muted">{{ r.reserved_at }}</td>
+          <td>
+            <span class="badge {% if r.status == 'active' %}badge-green{% else %}badge-gray{% endif %}">
+              {{ r.status.title() }}
+            </span>
+          </td>
+          <td>
+            {% if r.status == 'active' %}
+            <form method="POST" action="{{ url_for('admin_cancel_reservation', reservation_id=r.id) }}" onsubmit="return confirm('Cancel this reservation?')">
+              <button type="submit" class="btn btn-sm btn-outline">Cancel</button>
+            </form>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No reservations yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

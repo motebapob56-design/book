@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}BookReserve — Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <h1 class="hero-title">Your Digital Library<br><span class="gradient-text">Reservation System</span></h1>
+    <p class="hero-sub">Browse our collection, reserve your next read, and manage your bookshelf — all in one place.</p>
+    <div class="hero-actions">
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Browse Books</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="book-stack">
+      <div class="book b1"></div>
+      <div class="book b2"></div>
+      <div class="book b3"></div>
+      <div class="book b4"></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num">{{ total_books }}</span>
+    <span class="stat-label">Total Books</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <span class="stat-num">{{ available_books }}</span>
+    <span class="stat-label">Available</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <span class="stat-num">{{ total_users }}</span>
+    <span class="stat-label">Members</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Featured Books</h2>
+    <p>A sample of what's in our collection</p>
+  </div>
+  <div class="books-grid">
+    {% for book in books %}
+    <div class="book-card">
+      <div class="book-cover" style="background: {{ ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6'][loop.index0 % 6] }}">
+        <span class="book-initials">{{ book.title[:2].upper() }}</span>
+      </div>
+      <div class="book-info">
+        <span class="book-genre">{{ book.genre or 'General' }}</span>
+        <h3 class="book-title">{{ book.title }}</h3>
+        <p class="book-author">by {{ book.author }}</p>
+        <span class="badge {% if book.available %}badge-green{% else %}badge-red{% endif %}">
+          {% if book.available %}Available{% else %}Reserved{% endif %}
+        </span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if not session.get('user_id') %}
+  <div class="cta-box">
+    <p>Want to reserve a book? <a href="{{ url_for('register') }}">Create an account</a> or <a href="{{ url_for('login') }}">log in</a>.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
